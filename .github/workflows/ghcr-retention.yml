@@ -1,7 +1,7 @@
 name: ghcr retention
 
 # Keeps the newest 3 build stacks per package and prunes the rest.
-# Runs with this repository's own GITHUB_TOKEN — no PAT required.
+# Runs with this repository own GITHUB_TOKEN - no PAT required.
 
 on:
   schedule:
@@ -20,6 +20,10 @@ on:
         description: 'never touch versions newer than N hours'
         type: string
         default: '6'
+      max-versions:
+        description: 'hard cap on versions per package (0 = off)'
+        type: string
+        default: '24'
 
 permissions:
   contents: read
@@ -32,4 +36,5 @@ jobs:
       packages: headroom,headroom-signatures
       keep-waves: ${{ inputs.keep-waves || '3' }}
       grace-hours: ${{ inputs.grace-hours || '6' }}
+      max-versions: ${{ inputs.max-versions || '24' }}
       delete: ${{ inputs.delete || false }}
