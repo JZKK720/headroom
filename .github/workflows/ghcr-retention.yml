@@ -1,0 +1,44 @@
+name: ghcr retention (self-hosted copy)
+
+# Copy of JZKK720/ghcr-retention's scheduled job, so it runs in the repo that
+# actually publishes these packages. No PAT: this repo's own GITHUB_TOKEN holds
+# package admin for packages it publishes.
+on:
+  workflow_dispatch:
+    inputs:
+      delete:
+        description: 'really delete'
+        type: boolean
+        default: true
+      grace-hours:
+        description: 'grace window'
+        type: string
+        default: '0'
+      keep-waves:
+        description: 'stacks to keep'
+        type: string
+        default: '3'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: JZKK720/ghcr-retention
+          path: .tool
+          sparse-checkout: scripts
+      - name: Prune
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_OWNER: ${{ github.repository_owner }}
+          PACKAGES: headroom,headroom-signatures
+          KEEP_WAVES: ${{ inputs.keep-waves }}
+          GRACE_HOURS: ${{ inputs.grace-hours }}
+          DELETE: ${{ inputs.delete }}
+        run: node .tool/scripts/ghcr-retention.mjs
