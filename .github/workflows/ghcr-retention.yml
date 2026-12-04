@@ -1,41 +1,41 @@
 name: ghcr retention
 
-# Keeps the newest 3 bu ild stacks per package and prunes the rest.
-#  Runs with this repository own GITHUB_TOKEN -  no PAT required.
+# Keeps the newest build stacks per package and prunes the rest.
+# Runs with this repository own GITHUB_TOKEN - no PAT required.
 
 on:
   schedule:
-    - cron : '0 5 * * 0'
+    - cron: '0 5 * * 0'
   workflow_dispatch:
-    inputs :
+    inputs:
       delete:
-        description: 'Actuall y delete superseded versions'
-        type: b oolean
+        description: 'Actually delete superseded versions'
+        type: boolean
         default: false
-      keep-wave s:
-        description: 'build stacks to keep '
+      keep-waves:
+        description: 'build stacks to keep'
         type: string
         default: '3'
-       grace-hours:
-        description: 'never  touch versions newer than N hours'
-        t ype: string
+      grace-hours:
+        description: 'never touch versions newer than N hours'
+        type: string
         default: '6'
-      max-ve rsions:
-        description: 'hard cap on ver sions per package (0 = off)'
-        type: st ring
+      max-versions:
+        description: 'hard cap on versions per package (0 = off)'
+        type: string
         default: '24'
 
 permissions:
-  co ntents: read
+  contents: read
   packages: write
 
 jobs:
-  prune r:
-    uses: JZKK720/ghcr-retention/.github/w orkflows/reusable-prune.yml@main
+  pruner:
+    uses: JZKK720/ghcr-retention/.github/workflows/reusable-prune.yml@main
     with:
-       packages: headroom,headroom-signatures
+      packages: headroom,headroom-signatures
       protect-release-tags: false
-       keep-waves: ${{ inputs.keep-waves || '3'  }}
-      grace-hours: ${{ inputs.grace-hours  || '6' }}
-      max-versions: ${{ inputs.max- versions || '24' }}
-      delete: ${{ inputs. delete || false }} 
+      keep-waves: ${{ inputs.keep-waves || '3' }}
+      grace-hours: ${{ inputs.grace-hours || '6' }}
+      max-versions: ${{ inputs.max-versions || '24' }}
+      delete: ${{ inputs.delete || false }}
