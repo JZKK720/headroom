@@ -1,8 +1,9 @@
-name: ghcr retention (self-hosted copy)
+name: ghcr retention (self-hosted)
 
-# Copy of JZKK720/ghcr-retention's scheduled job, so it runs in the repo that
-# actually publishes these packages. No PAT: this repo's own GITHUB_TOKEN holds
-# package admin for packages it publishes.
+# Vendored copy of JZKK720/ghcr-retention. Runs with this repository's own
+# GITHUB_TOKEN, which holds package admin for packages this repo publishes.
+# No PAT needed. Cross-repo checkout is used only when the tooling repo is
+# readable, so the script is vendored under scripts/ instead.
 on:
   workflow_dispatch:
     inputs:
@@ -11,11 +12,11 @@ on:
         type: boolean
         default: true
       grace-hours:
-        description: 'grace window'
+        description: 'grace window in hours'
         type: string
         default: '0'
       keep-waves:
-        description: 'stacks to keep'
+        description: 'build stacks to keep'
         type: string
         default: '3'
 
@@ -28,11 +29,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: JZKK720/ghcr-retention
-          path: .tool
-          sparse-checkout: scripts
       - name: Prune
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -41,4 +37,4 @@ jobs:
           KEEP_WAVES: ${{ inputs.keep-waves }}
           GRACE_HOURS: ${{ inputs.grace-hours }}
           DELETE: ${{ inputs.delete }}
-        run: node .tool/scripts/ghcr-retention.mjs
+        run: node scripts/ghcr-retention.mjs
